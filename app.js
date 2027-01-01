@@ -16,6 +16,7 @@ const PALETTE = [
    toward the monthly commitment and still-to-save totals. */
 const STATUSES = [
   { key: "on-track", label: "On track to buy", emoji: "🎯", color: "#39ff88" },
+  { key: "planning", label: "Planning", emoji: "💭", color: "#b388ff" },
   { key: "on-hold", label: "On hold", emoji: "⏸️", color: "#ffe600" },
   { key: "bought", label: "Bought", emoji: "🛍️", color: "#00e5ff" },
   { key: "dropped", label: "Dropped", emoji: "✕", color: "#ff3b5c" },
@@ -32,6 +33,10 @@ function normalizeStatus(status) {
     case "in progress":
     case "ready":
       return "on-track";
+    case "planning":
+    case "planned":
+    case "considering":
+      return "planning";
     case "on-hold":
     case "on hold":
     case "hold":
@@ -455,9 +460,11 @@ function goalCardHtml(goal) {
     "<p>" + money(goal.target) + " · " + goal.months + (goal.months === 1 ? " month" : " months") +
     (status.key === "on-track"
       ? " · done by " + monthLabel(projectedFinish(goal))
-      : status.key === "on-hold"
-        ? " · paused"
-        : "") +
+      : status.key === "planning"
+        ? " · considering it, not saving yet"
+        : status.key === "on-hold"
+          ? " · paused"
+          : "") +
     "</p>" + badge + "</div>" +
     '<div class="goal-actions">' +
     '<button class="icon-btn" type="button" data-action="edit-goal" data-goal="' + goal.id + '" aria-label="Edit ' + escapeHtml(goal.name) + '">✏️</button>' +
@@ -692,12 +699,14 @@ function renderPace() {
       const detail =
         status.key === "bought"
           ? money(savedAmount(goal)) + " saved · bought 🛍️"
-          : status.key === "on-hold"
-            ? money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · paused, not in monthly total"
-            : status.key === "dropped"
-              ? money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · dropped"
-              : money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · " +
-                money(monthlyAmount(goal)) + "/month · finish by " + monthLabel(projectedFinish(goal));
+          : status.key === "planning"
+            ? money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · considering it, not in monthly total"
+            : status.key === "on-hold"
+              ? money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · paused, not in monthly total"
+              : status.key === "dropped"
+                ? money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · dropped"
+                : money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · " +
+                  money(monthlyAmount(goal)) + "/month · finish by " + monthLabel(projectedFinish(goal));
       return (
         '<div class="pace-row" style="--accent:' + goal.color + '">' +
         '<span class="pace-icon" aria-hidden="true">' + escapeHtml(goal.icon || "🎯") + "</span>" +

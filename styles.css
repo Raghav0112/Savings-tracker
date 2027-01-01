@@ -249,6 +249,7 @@ input:focus-visible, select:focus-visible {
   flex-direction: column;
   gap: 0.7rem;
 }
+.goal-card.is-planning { opacity: 0.8; filter: saturate(0.8); }
 .goal-card.is-on-hold, .goal-card.is-dropped { opacity: 0.55; filter: saturate(0.55); }
 .goal-card.is-dropped { border-style: dashed; }
 .goal-card.is-bought {
@@ -290,6 +291,7 @@ input:focus-visible, select:focus-visible {
 }
 .badge-ready  { color: var(--green);  text-shadow: 0 0 10px rgba(57, 255, 136, 0.8); }
 .badge-status-on-track { color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
+.badge-status-planning { color: #b388ff; text-shadow: 0 0 10px rgba(179, 136, 255, 0.65); }
 .badge-status-on-hold  { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 230, 0, 0.7); }
 .badge-status-bought   { color: var(--cyan);   text-shadow: 0 0 10px rgba(0, 229, 255, 0.8); }
 .badge-status-dropped  { color: var(--red); }
@@ -493,6 +495,7 @@ select:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 229, 255,
 .pace-ontrack{ color: var(--cyan);   box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); }
 .pace-behind { color: var(--red);    box-shadow: 0 0 12px rgba(255, 59, 92, 0.4); }
 .pace-ready  { color: var(--yellow); box-shadow: 0 0 12px rgba(255, 230, 0, 0.4); }
+.pace-planning { color: #b388ff; box-shadow: 0 0 12px rgba(179, 136, 255, 0.3); }
 .pace-on-hold { color: var(--yellow); }
 .pace-bought { color: var(--cyan); box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); }
 .pace-dropped { color: var(--red); }

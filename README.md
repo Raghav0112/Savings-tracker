@@ -14,11 +14,13 @@ Black background, neon everything. 🌌
   Quick-pick chips for 3 / 6 / 12 / 24 months, with a live preview of
   your monthly saving, weekly saving and finish month before you save.
 - **Manual status per product** — choose **🎯 On track to buy** (the
-  default), **⏸️ On hold**, **🛍️ Bought**, or **✕ Dropped** when adding
+  default), **💭 Planning** (considering it, not actively saving yet),
+  **⏸️ On hold**, **🛍️ Bought**, or **✕ Dropped** when adding
   or editing a goal, or change it anytime from the status dropdown on
   the goal card. Only on-track goals count toward the monthly
-  commitment and still-to-save totals; on-hold and dropped goals are
-  dimmed, and bought goals get a celebratory glow.
+  commitment and still-to-save totals, and Add money is only offered
+  for on-track goals; planning goals are slightly muted, on-hold and
+  dropped goals are dimmed, and bought goals get a celebratory glow.
 - **Unique colour per product** — every goal is automatically assigned
   its own distinct neon colour (never shared with another goal, even
   with lots of goals), shown on its card border/glow, icon, progress
@@ -38,11 +40,12 @@ Black background, neon everything. 🌌
   - Overall progress, total saved, still to save, monthly commitment and
     amount saved this month
   - Savings-over-time chart with **6M / 12M / All** ranges
-  - Goal-status donut (on track to buy / on hold / bought / dropped)
+  - Goal-status donut (on track to buy / planning / on hold / bought /
+    dropped)
   - Saving streak (consecutive months with a deposit)
   - Projected date when all on-track goals will be funded
   - Per-goal pace — **Ahead / On track / Behind / Ready to buy** for
-    on-track goals (on-hold, bought and dropped goals show their
+    on-track goals (planning, on-hold, bought and dropped goals show their
     status instead) — with projected finish dates, each row accented
     in that goal's unique colour
   - Recent deposits across all goals
