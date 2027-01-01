@@ -160,9 +160,29 @@
           <input type="number" id="goalAlreadySaved" placeholder="0" min="0" step="any" inputmode="decimal" />
         </label>
 
+        <label class="field">
+          <span>Status</span>
+          <select id="goalStatus">
+            <option value="on-track" selected>🎯 On track to buy</option>
+            <option value="on-hold">⏸️ On hold</option>
+            <option value="bought">🛍️ Bought</option>
+            <option value="dropped">✕ Dropped</option>
+          </select>
+        </label>
+
         <fieldset class="field icon-field">
           <legend>Pick an icon</legend>
           <div class="icon-picker" id="iconPicker" role="radiogroup" aria-label="Goal icon"></div>
+        </fieldset>
+
+        <fieldset class="field color-field">
+          <legend>Goal colour <em>unique to this product</em></legend>
+          <div class="color-picker" id="colorPicker" role="radiogroup" aria-label="Goal colour"></div>
+          <label class="custom-color">
+            <span>Custom</span>
+            <input type="color" id="goalColor" value="#00e5ff" aria-label="Custom goal colour" />
+          </label>
+          <p class="color-note" id="colorNote" aria-live="polite"></p>
         </fieldset>
 
         <div class="plan-preview" id="planPreview" aria-live="polite">

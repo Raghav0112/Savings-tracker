@@ -102,7 +102,8 @@ body {
 }
 .btn:active { transform: scale(0.97); }
 .btn:focus-visible, .tab:focus-visible, .chip:focus-visible, .range-btn:focus-visible,
-.icon-btn:focus-visible, .icon-option:focus-visible, input:focus-visible {
+.icon-btn:focus-visible, .icon-option:focus-visible, .color-option:focus-visible,
+input:focus-visible, select:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
 }
@@ -248,7 +249,16 @@ body {
   flex-direction: column;
   gap: 0.7rem;
 }
-.goal-card.is-bought { opacity: 0.75; border-style: dashed; }
+.goal-card.is-on-hold, .goal-card.is-dropped { opacity: 0.55; filter: saturate(0.55); }
+.goal-card.is-dropped { border-style: dashed; }
+.goal-card.is-bought {
+  border-width: 2px;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 54px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.goal-card.is-ready {
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 50%, transparent);
+}
 
 .goal-head { display: flex; align-items: flex-start; gap: 0.8rem; }
 .goal-icon {
@@ -279,8 +289,35 @@ body {
   border: 1px solid currentColor;
 }
 .badge-ready  { color: var(--green);  text-shadow: 0 0 10px rgba(57, 255, 136, 0.8); }
-.badge-bought { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 230, 0, 0.8); }
-.badge-saving { color: var(--cyan); }
+.badge-status-on-track { color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
+.badge-status-on-hold  { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 230, 0, 0.7); }
+.badge-status-bought   { color: var(--cyan);   text-shadow: 0 0 10px rgba(0, 229, 255, 0.8); }
+.badge-status-dropped  { color: var(--red); }
+
+.status-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.status-picker select { flex: 1; }
+
+select {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+}
+select:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); outline: none; }
+.goal-card select { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 
 .goal-monthly {
   display: flex;
@@ -294,6 +331,15 @@ body {
   text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 65%, transparent);
 }
 .goal-monthly span { color: var(--muted); font-size: 0.88rem; }
+.goal-monthly .goal-monthly-note {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+}
 
 .goal-progress .progress-fill {
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent));
@@ -435,7 +481,7 @@ body {
   border-radius: 12px;
   padding: 0.7rem 0.9rem;
 }
-.pace-icon { font-size: 1.35rem; }
+.pace-icon { font-size: 1.35rem; filter: drop-shadow(0 0 8px var(--accent, var(--cyan))); }
 .pace-main { flex: 1; min-width: 160px; }
 .pace-main strong { display: block; }
 .pace-main span { color: var(--muted); font-size: 0.86rem; }
@@ -447,7 +493,9 @@ body {
 .pace-ontrack{ color: var(--cyan);   box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); }
 .pace-behind { color: var(--red);    box-shadow: 0 0 12px rgba(255, 59, 92, 0.4); }
 .pace-ready  { color: var(--yellow); box-shadow: 0 0 12px rgba(255, 230, 0, 0.4); }
-.pace-bought { color: var(--muted); }
+.pace-on-hold { color: var(--yellow); }
+.pace-bought { color: var(--cyan); box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); }
+.pace-dropped { color: var(--red); }
 
 .recent-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
 .recent-list li {
@@ -455,6 +503,8 @@ body {
   background: rgba(255, 255, 255, 0.03);
   border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.92rem;
 }
+.recent-list li { border-left: 4px solid var(--accent, var(--cyan)); }
+.recent-list .recent-icon { filter: drop-shadow(0 0 7px var(--accent, var(--cyan))); }
 .recent-list .dep-amount { color: var(--green); font-weight: 800; }
 .recent-list .dep-goal { font-weight: 600; }
 .recent-list .dep-date { color: var(--muted); margin-left: auto; }
@@ -499,6 +549,43 @@ body {
   letter-spacing: 0.06em;
 }
 .field em { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+.field select { width: 100%; padding: 0.72rem 0.9rem; }
+
+.color-picker { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 0.7rem; }
+.color-option {
+  --swatch: var(--cyan);
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--swatch) 65%, transparent);
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--swatch) 55%, #fff), var(--swatch));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--swatch) 55%, transparent);
+  cursor: pointer;
+}
+.color-option.is-selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--swatch), 0 0 18px var(--swatch);
+}
+.custom-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.custom-color input[type="color"] {
+  width: 52px;
+  height: 36px;
+  padding: 2px;
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.color-note { color: var(--muted); font-size: 0.85rem; margin: 0.55rem 0 0; }
 
 input[type="text"], input[type="number"] {
   width: 100%;

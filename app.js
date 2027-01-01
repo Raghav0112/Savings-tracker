@@ -5,13 +5,65 @@
 const STORAGE_KEY = "savings-tracker-v1";
 
 const ICONS = ["🎯", "✈️", "📱", "💻", "👟", "🎮", "🚗", "🏠", "⌚", "🎧", "📷", "🎁", "🚲", "💍", "🎸", "🏋️"];
-const PALETTE = ["#00e5ff", "#39ff88", "#ff2e9a", "#9d4dff", "#ffe600", "#ff8a00"];
+/* Distinct neon hues, assigned in order; beyond these, extra hues are
+   generated (golden-angle rotation) so no two goals ever share a colour. */
+const PALETTE = [
+  "#00e5ff", "#39ff88", "#ff2e9a", "#9d4dff", "#ffe600", "#ff8a00",
+  "#2979ff", "#b6ff00", "#ff3b5c", "#00ffb3", "#e040fb", "#ff6e40",
+];
+
+/* Manual per-goal status, chosen by the user. Only "on-track" goals count
+   toward the monthly commitment and still-to-save totals. */
+const STATUSES = [
+  { key: "on-track", label: "On track to buy", emoji: "🎯", color: "#39ff88" },
+  { key: "on-hold", label: "On hold", emoji: "⏸️", color: "#ffe600" },
+  { key: "bought", label: "Bought", emoji: "🛍️", color: "#00e5ff" },
+  { key: "dropped", label: "Dropped", emoji: "✕", color: "#ff3b5c" },
+];
+const STATUS_BY_KEY = Object.fromEntries(STATUSES.map((s) => [s.key, s]));
+
+/* Older saved data used "saving" / "bought"; map everything gracefully. */
+function normalizeStatus(status) {
+  switch (String(status || "").toLowerCase()) {
+    case "on-track":
+    case "saving":
+    case "active":
+    case "in-progress":
+    case "in progress":
+    case "ready":
+      return "on-track";
+    case "on-hold":
+    case "on hold":
+    case "hold":
+    case "paused":
+      return "on-hold";
+    case "bought":
+    case "purchased":
+      return "bought";
+    case "dropped":
+    case "cancelled":
+    case "canceled":
+      return "dropped";
+    default:
+      return "on-track";
+  }
+}
+
+function statusOf(goal) {
+  return STATUS_BY_KEY[normalizeStatus(goal.status)];
+}
+
+function isOnTrack(goal) {
+  return normalizeStatus(goal.status) === "on-track";
+}
 
 /* ---------------- state ---------------- */
 
 let goals = loadGoals();
+let goalsMigrated = normalizeGoals(goals);
 let chartRange = "12";
 let selectedIcon = ICONS[0];
+let selectedColor = PALETTE[0];
 let openDepositId = null;
 let openHistoryId = null;
 let toastTimer = null;
@@ -38,6 +90,119 @@ function saveGoals() {
 
 function makeId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/* ---------------- unique goal colours ---------------- */
+
+function normalizeColor(color) {
+  if (typeof color !== "string") return null;
+  const match = color.trim().toLowerCase().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (!match) return null;
+  const hex = match[1];
+  return "#" + (hex.length === 3 ? hex.split("").map((c) => c + c).join("") : hex);
+}
+
+function hueOfHex(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max === min) return 0;
+  const d = max - min;
+  let hue;
+  if (max === r) hue = ((g - b) / d) % 6;
+  else if (max === g) hue = (b - r) / d + 2;
+  else hue = (r - g) / d + 4;
+  return ((hue * 60) + 360) % 360;
+}
+
+function hslToHex(hue, saturation, lightness) {
+  const s = saturation / 100;
+  const l = lightness / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = l - c / 2;
+  let rgb;
+  if (hue < 60) rgb = [c, x, 0];
+  else if (hue < 120) rgb = [x, c, 0];
+  else if (hue < 180) rgb = [0, c, x];
+  else if (hue < 240) rgb = [0, x, c];
+  else if (hue < 300) rgb = [x, 0, c];
+  else rgb = [c, 0, x];
+  return (
+    "#" +
+    rgb
+      .map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+/**
+ * Pick a neon colour no other goal is using: the first unused palette
+ * colour, otherwise a golden-angle-rotated hue kept well away from every
+ * hue already in use (relaxing the gap only if the wheel gets crowded).
+ */
+function nextUniqueColor(existingGoals, excludeId) {
+  const used = new Set();
+  (existingGoals || []).forEach((g) => {
+    if (excludeId && g.id === excludeId) return;
+    const color = normalizeColor(g.color);
+    if (color) used.add(color);
+  });
+
+  for (const color of PALETTE) {
+    if (!used.has(color)) return color;
+  }
+
+  const usedHues = [...used].map(hueOfHex);
+  for (const minGap of [18, 12, 8, 4, 0]) {
+    for (let k = 1; k <= 720; k++) {
+      const hue = (k * 137.508) % 360; // golden angle: maximally spread hues
+      const candidate = hslToHex(hue, 100, 62);
+      if (used.has(candidate)) continue;
+      const farEnough = usedHues.every((h) => {
+        const diff = Math.abs(h - hue) % 360;
+        return Math.min(diff, 360 - diff) >= minGap;
+      });
+      if (farEnough) return candidate;
+    }
+  }
+  return hslToHex((used.size * 137.508) % 360, 100, 62);
+}
+
+/**
+ * Migrate loaded goals in place: map old statuses to the manual statuses,
+ * and make sure every goal has a colour no other goal shares (first goal
+ * keeps its colour; duplicates/missing/invalid colours get a fresh unique
+ * one). Goals and deposits are never dropped. Returns true if anything
+ * changed, so the caller can persist the migration.
+ */
+function normalizeGoals(list) {
+  let changed = false;
+  const seenColors = new Set();
+  list.forEach((goal) => {
+    const status = normalizeStatus(goal.status);
+    if (goal.status !== status) {
+      goal.status = status;
+      changed = true;
+    }
+    if (!Array.isArray(goal.deposits)) {
+      goal.deposits = [];
+      changed = true;
+    }
+    const color = normalizeColor(goal.color);
+    if (!color || seenColors.has(color)) {
+      goal.color = nextUniqueColor([...seenColors].map((c) => ({ color: c })));
+      changed = true;
+    } else if (goal.color !== color) {
+      goal.color = color;
+      changed = true;
+    }
+    seenColors.add(goal.color);
+  });
+  return changed;
 }
 
 /* ---------------- formatting & dates ---------------- */
@@ -121,7 +286,7 @@ function depositsLeft(goal) {
 }
 
 function isReady(goal) {
-  return goal.status !== "bought" && savedAmount(goal) >= goal.target;
+  return isOnTrack(goal) && savedAmount(goal) >= goal.target;
 }
 
 function projectedFinish(goal) {
@@ -139,7 +304,8 @@ function fullMonthsElapsed(goal) {
 }
 
 function paceOf(goal) {
-  if (goal.status === "bought") return { key: "bought", label: "Bought" };
+  const status = statusOf(goal);
+  if (status.key !== "on-track") return { key: status.key, label: status.label };
   if (isReady(goal)) return { key: "ready", label: "Ready to buy" };
   const elapsed = fullMonthsElapsed(goal);
   const monthsCovered = savedAmount(goal) / monthlyAmount(goal);
@@ -152,10 +318,10 @@ function totals() {
   const totalTarget = goals.reduce((s, g) => s + g.target, 0);
   const totalSaved = goals.reduce((s, g) => s + savedAmount(g), 0);
   const stillToSave = goals
-    .filter((g) => g.status !== "bought")
+    .filter((g) => isOnTrack(g))
     .reduce((s, g) => s + remainingAmount(g), 0);
   const monthlyCommitment = goals
-    .filter((g) => g.status !== "bought" && remainingAmount(g) > 0)
+    .filter((g) => isOnTrack(g) && remainingAmount(g) > 0)
     .reduce((s, g) => s + monthlyAmount(g), 0);
   const now = new Date();
   const savedThisMonth = goals.reduce(
@@ -188,9 +354,11 @@ function savingStreak() {
 
 function allFundedLabel() {
   if (!goals.length) return "—";
-  const pending = goals.filter((g) => g.status !== "bought" && remainingAmount(g) > 0);
+  const pending = goals.filter((g) => isOnTrack(g) && remainingAmount(g) > 0);
   if (!pending.length) {
-    return goals.some((g) => isReady(g)) ? "Ready now 🎉" : "All bought 🎉";
+    if (goals.some((g) => isReady(g))) return "Ready now 🎉";
+    if (goals.every((g) => normalizeStatus(g.status) === "bought")) return "All bought 🎉";
+    return "No active goals";
   }
   const latest = pending
     .map((g) => projectedFinish(g))
@@ -206,13 +374,19 @@ function renderSummary() {
   const t = totals();
   $("summaryMonthly").textContent = money(t.monthlyCommitment);
   $("summaryMonthlySub").textContent = goals.length
-    ? "across " + goals.filter((g) => g.status !== "bought" && remainingAmount(g) > 0).length + " active goal(s)"
+    ? "across " + goals.filter((g) => isOnTrack(g) && remainingAmount(g) > 0).length + " on-track goal(s)"
     : "across all your goals";
   $("summarySaved").textContent = money(t.totalSaved);
   $("summarySavedSub").textContent = "of " + money(t.totalTarget) + " total";
   $("summaryRemaining").textContent = money(t.stillToSave);
   $("summaryRemainingSub").textContent =
-    t.stillToSave > 0 ? "keep going, one month at a time" : goals.length ? "all funded 🎉" : "you've got this";
+    t.stillToSave > 0
+      ? "keep going, one month at a time"
+      : goals.some((g) => isOnTrack(g))
+        ? "all on-track goals funded 🎉"
+        : goals.length
+          ? "no on-track goals right now"
+          : "you've got this";
   $("summaryProgress").textContent = t.overallPct + "%";
   $("summaryProgressBar").style.width = t.overallPct + "%";
   $("summaryProgressBarWrap").setAttribute("aria-valuenow", String(t.overallPct));
@@ -225,12 +399,20 @@ function goalCardHtml(goal) {
   const remaining = remainingAmount(goal);
   const pct = progressPct(goal);
   const ready = isReady(goal);
-  const bought = goal.status === "bought";
-  const badge = bought
-    ? '<span class="badge badge-bought">Bought ✓</span>'
-    : ready
-      ? '<span class="badge badge-ready">Ready to buy 🎉</span>'
-      : '<span class="badge badge-saving">Saving</span>';
+  const status = statusOf(goal);
+  const bought = status.key === "bought";
+  const badge = ready
+    ? '<span class="badge badge-ready">Ready to buy 🎉</span>'
+    : '<span class="badge badge-status-' + status.key + '">' + status.emoji + " " + status.label + "</span>";
+  const statusSelect =
+    '<label class="status-picker"><span>Status</span>' +
+    '<select data-status-select="' + goal.id + '" aria-label="Status for ' + escapeHtml(goal.name) + '">' +
+    STATUSES.map(
+      (s) =>
+        '<option value="' + s.key + '"' + (s.key === status.key ? " selected" : "") + ">" +
+        s.emoji + " " + s.label + "</option>"
+    ).join("") +
+    "</select></label>";
 
   const deposits = [...(goal.deposits || [])].sort((a, b) => new Date(b.date) - new Date(a.date));
   const historyHtml = deposits.length
@@ -252,7 +434,7 @@ function goalCardHtml(goal) {
     : '<p class="history-empty">No deposits yet — log your first one above.</p>';
 
   const depositForm =
-    openDepositId === goal.id
+    status.key === "on-track" && openDepositId === goal.id
       ? '<form class="deposit-form" data-deposit-form="' + goal.id + '">' +
         '<input type="number" name="amount" min="1" step="any" inputmode="decimal" placeholder="Amount saved (₹)" aria-label="Deposit amount in rupees" required />' +
         '<button class="btn btn-deposit btn-small" type="submit">Save deposit</button>' +
@@ -266,19 +448,28 @@ function goalCardHtml(goal) {
       : "";
 
   return (
-    '<article class="goal-card' + (bought ? " is-bought" : "") + '" style="--accent:' + goal.color + '">' +
+    '<article class="goal-card is-' + status.key + (ready ? " is-ready" : "") + '" style="--accent:' + goal.color + '">' +
     '<div class="goal-head">' +
     '<div class="goal-icon" aria-hidden="true">' + escapeHtml(goal.icon || "🎯") + "</div>" +
     '<div class="goal-title"><h3>' + escapeHtml(goal.name) + "</h3>" +
     "<p>" + money(goal.target) + " · " + goal.months + (goal.months === 1 ? " month" : " months") +
-    " · done by " + (bought ? "—" : monthLabel(projectedFinish(goal))) + "</p>" + badge + "</div>" +
+    (status.key === "on-track"
+      ? " · done by " + monthLabel(projectedFinish(goal))
+      : status.key === "on-hold"
+        ? " · paused"
+        : "") +
+    "</p>" + badge + "</div>" +
     '<div class="goal-actions">' +
     '<button class="icon-btn" type="button" data-action="edit-goal" data-goal="' + goal.id + '" aria-label="Edit ' + escapeHtml(goal.name) + '">✏️</button>' +
     '<button class="icon-btn" type="button" data-action="delete-goal" data-goal="' + goal.id + '" aria-label="Delete ' + escapeHtml(goal.name) + '">🗑</button>' +
     "</div></div>" +
 
+    statusSelect +
+
     '<div class="goal-monthly"><strong>' + money(monthlyAmount(goal)) + "</strong><span>/ month</span>" +
-    "<span>· " + money(weeklyAmount(goal)) + " / week</span></div>" +
+    "<span>· " + money(weeklyAmount(goal)) + " / week</span>" +
+    (status.key === "on-track" ? "" : '<span class="goal-monthly-note">not counted in monthly total</span>') +
+    "</div>" +
 
     '<div class="goal-progress">' +
     '<div class="progress-track" role="progressbar" aria-label="Progress for ' + escapeHtml(goal.name) +
@@ -297,16 +488,13 @@ function goalCardHtml(goal) {
     depositForm +
 
     '<div class="goal-buttons">' +
-    (!bought
+    (status.key === "on-track"
       ? '<button class="btn btn-deposit btn-small" type="button" data-action="toggle-deposit" data-goal="' + goal.id + '">＋ Add money</button>'
       : "") +
     '<button class="btn btn-outline btn-small" type="button" data-action="toggle-history" data-goal="' + goal.id + '">' +
     (openHistoryId === goal.id ? "Hide history" : "History (" + deposits.length + ")") + "</button>" +
     (ready
       ? '<button class="btn btn-outline btn-small" type="button" data-action="mark-bought" data-goal="' + goal.id + '">Mark as bought 🛍️</button>'
-      : "") +
-    (bought
-      ? '<button class="btn btn-outline btn-small" type="button" data-action="mark-saving" data-goal="' + goal.id + '">Back to saving</button>'
       : "") +
     "</div>" +
 
@@ -432,16 +620,12 @@ function renderChart() {
 }
 
 function renderDonut() {
-  const inProgress = goals.filter((g) => g.status !== "bought" && !isReady(g)).length;
-  const ready = goals.filter((g) => isReady(g)).length;
-  const bought = goals.filter((g) => g.status === "bought").length;
   const total = goals.length;
-
-  const segments = [
-    { label: "In progress", count: inProgress, color: "#00e5ff" },
-    { label: "Ready to buy", count: ready, color: "#39ff88" },
-    { label: "Bought", count: bought, color: "#ffe600" },
-  ];
+  const segments = STATUSES.map((status) => ({
+    label: status.emoji + " " + status.label,
+    count: goals.filter((g) => normalizeStatus(g.status) === status.key).length,
+    color: status.color,
+  }));
 
   const r = 62;
   const circumference = 2 * Math.PI * r;
@@ -504,11 +688,16 @@ function renderPace() {
   $("paceList").innerHTML = goals
     .map((goal) => {
       const pace = paceOf(goal);
+      const status = statusOf(goal);
       const detail =
-        goal.status === "bought"
-          ? money(savedAmount(goal)) + " saved · bought ✓"
-          : money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · " +
-            money(monthlyAmount(goal)) + "/month · finish by " + monthLabel(projectedFinish(goal));
+        status.key === "bought"
+          ? money(savedAmount(goal)) + " saved · bought 🛍️"
+          : status.key === "on-hold"
+            ? money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · paused, not in monthly total"
+            : status.key === "dropped"
+              ? money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · dropped"
+              : money(savedAmount(goal)) + " of " + money(goal.target) + " (" + progressPct(goal) + "%) · " +
+                money(monthlyAmount(goal)) + "/month · finish by " + monthLabel(projectedFinish(goal));
       return (
         '<div class="pace-row" style="--accent:' + goal.color + '">' +
         '<span class="pace-icon" aria-hidden="true">' + escapeHtml(goal.icon || "🎯") + "</span>" +
@@ -532,7 +721,8 @@ function renderRecentDeposits() {
         .slice(0, 8)
         .map(
           (item) =>
-            "<li><span aria-hidden=\"true\">" + escapeHtml(item.goal.icon || "🎯") + "</span>" +
+            '<li style="--accent:' + item.goal.color + '"><span class="recent-icon" aria-hidden="true">' +
+            escapeHtml(item.goal.icon || "🎯") + "</span>" +
             '<span class="dep-amount">+' + money(Number(item.deposit.amount)) + "</span>" +
             '<span class="dep-goal">' + escapeHtml(item.goal.name) + "</span>" +
             (item.deposit.note ? '<span class="dep-date">(' + escapeHtml(item.deposit.note) + ")</span>" : "") +
@@ -574,6 +764,29 @@ function showToast(message) {
 }
 
 /* ---------------- goal modal ---------------- */
+
+function colorUsedByOther(color, excludeId) {
+  const normalized = normalizeColor(color);
+  return goals.some((g) => g.id !== excludeId && normalizeColor(g.color) === normalized);
+}
+
+function renderColorPicker() {
+  const editingId = $("goalId").value || null;
+  const options = PALETTE.filter((color) => !colorUsedByOther(color, editingId));
+  if (!options.includes(selectedColor)) options.unshift(selectedColor);
+  $("colorPicker").innerHTML = options
+    .map(
+      (color) =>
+        '<button type="button" class="color-option' + (color === selectedColor ? " is-selected" : "") +
+        '" role="radio" aria-checked="' + (color === selectedColor) + '" data-color="' + color +
+        '" style="--swatch:' + color + '" aria-label="Colour ' + color + '"></button>'
+    )
+    .join("");
+  $("goalColor").value = selectedColor;
+  $("colorNote").textContent = colorUsedByOther(selectedColor, editingId)
+    ? "That colour is already used by another goal — a unique colour will be assigned instead."
+    : "Auto-assigned a colour no other goal is using. Pick another swatch or a custom colour if you like.";
+}
 
 function renderIconPicker() {
   $("iconPicker").innerHTML = ICONS.map(
@@ -624,9 +837,12 @@ function openGoalModal(goal) {
   $("goalMonths").value = editing ? goal.months : "";
   $("goalAlreadySaved").value = "";
   $("alreadySavedField").hidden = editing;
+  $("goalStatus").value = editing ? normalizeStatus(goal.status) : "on-track";
   selectedIcon = editing ? goal.icon || ICONS[0] : ICONS[0];
+  selectedColor = editing ? normalizeColor(goal.color) || nextUniqueColor(goals, goal.id) : nextUniqueColor(goals);
   $("formError").hidden = true;
   renderIconPicker();
+  renderColorPicker();
   updatePlanPreview();
   $("goalModal").hidden = false;
   $("goalName").focus();
@@ -643,6 +859,13 @@ function submitGoalForm(event) {
   const target = Number($("goalTarget").value);
   const months = Number($("goalMonths").value);
   const already = Number($("goalAlreadySaved").value || 0);
+  const status = normalizeStatus($("goalStatus").value);
+  let color = normalizeColor(selectedColor) || nextUniqueColor(goals, id || null);
+  let colorAdjusted = false;
+  if (colorUsedByOther(color, id || null)) {
+    color = nextUniqueColor(goals, id || null);
+    colorAdjusted = true;
+  }
   const error = $("formError");
 
   let message = "";
@@ -667,7 +890,12 @@ function submitGoalForm(event) {
       goal.target = target;
       goal.months = months;
       goal.icon = selectedIcon;
-      showToast("Goal updated — now " + money(monthlyAmount(goal)) + "/month for " + name + ".");
+      goal.status = status;
+      goal.color = color;
+      showToast(
+        "Goal updated — " + STATUS_BY_KEY[status].label + ", " + money(monthlyAmount(goal)) + "/month for " + name + "." +
+          (colorAdjusted ? " Colour adjusted to a unique one." : "")
+      );
     }
   } else {
     const goal = {
@@ -676,8 +904,8 @@ function submitGoalForm(event) {
       target,
       months,
       icon: selectedIcon,
-      color: PALETTE[goals.length % PALETTE.length],
-      status: "saving",
+      color,
+      status,
       createdAt: new Date().toISOString(),
       deposits:
         already > 0
@@ -685,7 +913,10 @@ function submitGoalForm(event) {
           : [],
     };
     goals.unshift(goal);
-    showToast("Added " + name + " — save " + money(monthlyAmount(goal)) + " every month.");
+    showToast(
+      "Added " + name + " (" + STATUS_BY_KEY[status].label + ") — save " + money(monthlyAmount(goal)) + " every month." +
+        (colorAdjusted ? " Colour adjusted to a unique one." : "")
+    );
   }
 
   saveGoals();
@@ -719,6 +950,13 @@ document.addEventListener("click", (event) => {
   if (iconBtn) {
     selectedIcon = iconBtn.dataset.icon;
     renderIconPicker();
+    return;
+  }
+
+  const colorBtn = event.target.closest("[data-color]");
+  if (colorBtn) {
+    selectedColor = colorBtn.dataset.color;
+    renderColorPicker();
     return;
   }
 
@@ -790,16 +1028,34 @@ document.addEventListener("click", (event) => {
         showToast("🛍️ Enjoy your " + goal.name + "!");
       }
       break;
-    case "mark-saving":
-      if (goal) {
-        goal.status = "saving";
-        saveGoals();
-        render();
-        showToast(goal.name + " is back to saving.");
-      }
-      break;
     default:
       break;
+  }
+});
+
+/* status changes straight from the goal card + custom colour input */
+document.addEventListener("change", (event) => {
+  const select = event.target.closest("[data-status-select]");
+  if (select) {
+    const goal = findGoal(select.dataset.statusSelect);
+    if (!goal) return;
+    goal.status = normalizeStatus(select.value);
+    if (goal.status !== "on-track" && openDepositId === goal.id) openDepositId = null;
+    saveGoals();
+    render();
+    showToast(goal.name + " is now “" + statusOf(goal).label + "”.");
+    return;
+  }
+  if (event.target.id === "goalColor") {
+    selectedColor = normalizeColor(event.target.value) || selectedColor;
+    renderColorPicker();
+  }
+});
+
+document.addEventListener("input", (event) => {
+  if (event.target.id === "goalColor") {
+    selectedColor = normalizeColor(event.target.value) || selectedColor;
+    renderColorPicker();
   }
 });
 
@@ -842,4 +1098,5 @@ $("goalForm").addEventListener("submit", submitGoalForm);
 );
 
 /* go */
+if (goalsMigrated) saveGoals();
 render();
