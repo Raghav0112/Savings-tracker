@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Savings Tracker — save up for the things you want to buy. Add a product, its price and a timeline, and see exactly how much to save every month." />
+  <meta name="theme-color" content="#000000" />
+  <title>Savings Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">₹</span>
+      <div>
+        <h1>Savings Tracker</h1>
+        <p>Save up. Buy it. No stress.</p>
+      </div>
+    </div>
+    <button id="addGoalBtn" class="btn btn-primary" type="button">＋ Add something to save for</button>
+  </header>
+
+  <main class="container">
+    <!-- Summary band -->
+    <section class="summary" aria-label="Savings summary">
+      <article class="stat-card neon-cyan">
+        <span class="stat-label">Save every month</span>
+        <strong class="stat-value" id="summaryMonthly">₹0</strong>
+        <span class="stat-sub" id="summaryMonthlySub">across all your goals</span>
+      </article>
+      <article class="stat-card neon-green">
+        <span class="stat-label">Saved so far</span>
+        <strong class="stat-value" id="summarySaved">₹0</strong>
+        <span class="stat-sub" id="summarySavedSub">of ₹0 total</span>
+      </article>
+      <article class="stat-card neon-pink">
+        <span class="stat-label">Still to save</span>
+        <strong class="stat-value" id="summaryRemaining">₹0</strong>
+        <span class="stat-sub" id="summaryRemainingSub">you've got this</span>
+      </article>
+      <article class="stat-card neon-violet">
+        <span class="stat-label">Overall progress</span>
+        <strong class="stat-value" id="summaryProgress">0%</strong>
+        <div class="progress-track" role="progressbar" aria-label="Overall savings progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="summaryProgressBarWrap">
+          <div class="progress-fill gradient-fill" id="summaryProgressBar"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Savings views">
+      <button class="tab is-active" id="tabGoals" role="tab" aria-selected="true" aria-controls="panelGoals" type="button">My Goals</button>
+      <button class="tab" id="tabAnalysis" role="tab" aria-selected="false" aria-controls="panelAnalysis" type="button">Analysis</button>
+    </nav>
+
+    <!-- Goals panel -->
+    <section id="panelGoals" role="tabpanel" aria-labelledby="tabGoals">
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">🎯</div>
+        <h2>Nothing here yet</h2>
+        <p>Add the first thing you want to buy — a trip, a phone, anything — and we'll work out how much to save each month.</p>
+        <button class="btn btn-primary" type="button" data-action="open-add">＋ Add your first goal</button>
+      </div>
+      <div id="goalsGrid" class="goals-grid"></div>
+    </section>
+
+    <!-- Analysis panel -->
+    <section id="panelAnalysis" role="tabpanel" aria-labelledby="tabAnalysis" hidden>
+      <div id="analysisEmpty" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">📊</div>
+        <h2>No savings to analyse yet</h2>
+        <p>Add a goal and log your first deposit — your charts, streak and pace will show up here.</p>
+        <button class="btn btn-primary" type="button" data-action="open-add">＋ Add a goal</button>
+      </div>
+
+      <div id="analysisContent">
+        <section class="analysis-grid" aria-label="Savings analysis">
+          <article class="panel panel-wide">
+            <div class="panel-head">
+              <h2>Savings over time</h2>
+              <div class="range-toggle" role="group" aria-label="Chart range">
+                <button type="button" class="range-btn" data-range="6">6M</button>
+                <button type="button" class="range-btn is-active" data-range="12">12M</button>
+                <button type="button" class="range-btn" data-range="all">All</button>
+              </div>
+            </div>
+            <div id="chartWrap" class="chart-wrap"></div>
+            <p class="panel-note" id="chartNote"></p>
+          </article>
+
+          <article class="panel">
+            <h2>Goal status</h2>
+            <div class="donut-wrap">
+              <div id="donutWrap"></div>
+              <ul class="legend" id="donutLegend"></ul>
+            </div>
+          </article>
+
+          <article class="panel">
+            <h2>Highlights</h2>
+            <ul class="highlights" id="highlights"></ul>
+          </article>
+
+          <article class="panel panel-wide">
+            <h2>Goal pace</h2>
+            <div id="paceList" class="pace-list"></div>
+          </article>
+
+          <article class="panel panel-wide">
+            <h2>Recent deposits</h2>
+            <div id="recentDeposits"></div>
+          </article>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Your data stays in this browser (localStorage) — nothing is uploaded anywhere.</p>
+  </footer>
+
+  <!-- Add / edit goal modal -->
+  <div class="modal-backdrop" id="goalModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <div class="modal-head">
+        <h2 id="goalModalTitle">Add something to save for</h2>
+        <button class="icon-btn" type="button" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="goalForm" novalidate>
+        <input type="hidden" id="goalId" />
+
+        <label class="field">
+          <span>Product name</span>
+          <input type="text" id="goalName" placeholder="e.g. New phone" maxlength="60" autocomplete="off" required />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Total amount (₹)</span>
+            <input type="number" id="goalTarget" placeholder="e.g. 60000" min="1" step="any" inputmode="decimal" required />
+          </label>
+          <label class="field">
+            <span>Number of months</span>
+            <input type="number" id="goalMonths" placeholder="e.g. 6" min="1" max="120" step="1" inputmode="numeric" required />
+          </label>
+        </div>
+
+        <div class="quick-months" role="group" aria-label="Quick month choices">
+          <button type="button" class="chip" data-months="3">3 months</button>
+          <button type="button" class="chip" data-months="6">6 months</button>
+          <button type="button" class="chip" data-months="12">12 months</button>
+          <button type="button" class="chip" data-months="24">24 months</button>
+        </div>
+
+        <label class="field" id="alreadySavedField">
+          <span>Already saved (₹) <em>optional</em></span>
+          <input type="number" id="goalAlreadySaved" placeholder="0" min="0" step="any" inputmode="decimal" />
+        </label>
+
+        <fieldset class="field icon-field">
+          <legend>Pick an icon</legend>
+          <div class="icon-picker" id="iconPicker" role="radiogroup" aria-label="Goal icon"></div>
+        </fieldset>
+
+        <div class="plan-preview" id="planPreview" aria-live="polite">
+          Enter an amount and months to see your monthly saving.
+        </div>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" id="cancelModalBtn">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="saveGoalBtn">Add goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
