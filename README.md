@@ -1,57 +1,81 @@
-# Savings Tracker 💰
+# Savings & Expenses Tracker 💰🧾
 
-A small, dependency-free web app for saving up to buy the things you want.
-Add a product, its total price and how many months you want to save over —
-the app instantly tells you how much to save **every month** (and every week,
-and the month you'll be done by).
+A small, dependency-free web app with two trackers in one uniform design:
 
-Black background, neon everything. 🌌
+- **Savings** — add a product, its total price and how many months you
+  want to save over, and the app instantly tells you how much to save
+  **every month** (and every week, and the month you'll be done by).
+- **Expenses** — log everyday spending in seconds with a big tap keypad:
+  amount, category, date, note, done. Credits (money in) supported too.
+- **Analytics** — spending insights *and* savings analysis on one page.
+  No Pro version, no paywall, everything unlocked. 🔓
+
+Pure black background, dark-grey rounded cards and pills, white bold
+headings — the same design system across every page, with each savings
+goal's unique colour and each expense category's colour as accents.
 
 ## Features
 
+### Savings
 - **Add a goal** — product name, total amount (₹), number of months, an
   optional already-saved amount, a status, an icon, and a colour.
   Quick-pick chips for 3 / 6 / 12 / 24 months, with a live preview of
   your monthly saving, weekly saving and finish month before you save.
-- **Manual status per product** — choose **🎯 On track to buy** (the
-  default), **💭 Planning** (considering it, not actively saving yet),
-  **⏸️ On hold**, **🛍️ Bought**, or **✕ Dropped** when adding
-  or editing a goal, or change it anytime from the status dropdown on
-  the goal card. Only on-track goals count toward the monthly
-  commitment and still-to-save totals, and Add money is only offered
-  for on-track goals; planning goals are slightly muted, on-hold and
-  dropped goals are dimmed, and bought goals get a celebratory glow.
+- **Manual status per product** — **🎯 On track to buy** (default),
+  **💭 Planning**, **⏸️ On hold**, **🛍️ Bought**, or **✕ Dropped**,
+  chosen when adding/editing or changed anytime from the goal card.
+  Only on-track goals count toward the monthly commitment and
+  still-to-save totals, and Add money is only offered for on-track goals.
 - **Unique colour per product** — every goal is automatically assigned
-  its own distinct neon colour (never shared with another goal, even
-  with lots of goals), shown on its card border/glow, icon, progress
-  bar and Analysis rows. You can pick a different swatch or a custom
-  colour in the add/edit form; a colour already used by another goal
-  is automatically swapped for a unique one.
+  its own distinct colour (never shared with another goal, even with
+  lots of goals), shown on its icon, progress bar and Analytics rows.
+  Pick a different swatch or a custom colour in the add/edit form; a
+  colour already used by another goal is swapped for a unique one.
 - **Goal cards** — monthly & weekly amount, progress bar and %, amount
   saved, amount left, and how many monthly deposits remain.
-- **Log deposits** — type an amount or use one-tap chips (monthly amount,
-  weekly amount, or "finish it"). Full savings history per goal, with the
-  option to delete a deposit.
+- **Log deposits** — type an amount or use one-tap chips (monthly
+  amount, weekly amount, or "finish it"). Full savings history per
+  goal, with the option to delete a deposit.
 - **Edit / delete goals**, and mark a fully-funded goal as **bought**
   with one tap.
-- **Summary band** — total monthly commitment across on-track goals,
-  saved so far, still to save, and overall progress.
-- **Analysis page**
-  - Overall progress, total saved, still to save, monthly commitment and
-    amount saved this month
-  - Savings-over-time chart with **6M / 12M / All** ranges
-  - Goal-status donut (on track to buy / planning / on hold / bought /
-    dropped)
-  - Saving streak (consecutive months with a deposit)
-  - Projected date when all on-track goals will be funded
-  - Per-goal pace — **Ahead / On track / Behind / Ready to buy** for
-    on-track goals (planning, on-hold, bought and dropped goals show their
-    status instead) — with projected finish dates, each row accented
-    in that goal's unique colour
-  - Recent deposits across all goals
+- **Summary cards** — monthly commitment across on-track goals, saved
+  so far, still to save, and overall progress.
+
+### Expenses
+- **Tap keypad entry** — "How much?", a huge ₹ amount, and a big
+  numeric keypad (works with touch, mouse, and your physical keyboard:
+  digits, `.`, Backspace, Enter to save, Esc to close).
+- **Categories with emoji + colour** — 🍔 Food, 🚕 Transport,
+  🛍️ Shopping, 🎬 Entertainment, 🛒 Groceries, 🧾 Bills, 💊 Health,
+  ✨ Other. The selected pill is outlined and tinted in its colour.
+- **Today / Yesterday / Pick date**, an optional **note**, and a
+  **Credit** toggle for money coming in (shown in green with a `+`).
+- **History** — filter pills **Today / This Week / This Month / All**
+  (selected pill is white), entries grouped by day with day totals,
+  category icon circles, notes and times, and a **Total** bar for the
+  filtered period (credits offset expenses).
+- **Edit any entry** — tap it to change amount, category, note, date
+  or Credit, or delete it, in a bottom-sheet form.
+
+### Analytics (unlocked)
+- **Spending** — spent this month, daily average, top category, net
+  this month; **where it goes** category breakdown with amounts and %;
+  **last-6-months** spending trend; **credits vs expenses** with net.
+- **Savings** — savings-over-time chart (**6M / 12M / All**),
+  goal-status donut, highlights (overall progress, total saved, still
+  to save, monthly commitment, saved this month, saving streak,
+  projected all-funded date), per-goal pace (**Ahead / On track /
+  Behind / Ready to buy**, or the goal's status) with projected finish
+  dates, and recent deposits.
+
+### Design & data
+- **Uniform design** — bottom navigation (**Savings / Expenses /
+  Analytics**), pure black `#000`, dark-grey surfaces, very rounded
+  pills and cards, white selected states, on phone and laptop alike
+  (content is centred with a max width on desktop).
 - **Private by design** — everything is stored in your browser's
-  `localStorage`. No account, no server, nothing is uploaded.
-- **Responsive & mobile-first** — works nicely on a phone or desktop.
+  `localStorage`. No account, no server, nothing is uploaded. Each
+  browser/device has its own separate data.
 
 ## How to run
 
@@ -75,14 +99,18 @@ No build step, no dependencies. Either:
 Want a ₹60,000 phone in 6 months?
 
 > Save **₹10,000 every month** — about ₹2,308 a week — and you'll be
-> done by the 6th month. Log each deposit as you go and watch the
-> progress bar fill up.
+> done by the 6th month. Meanwhile, tap in your daily expenses and
+> check Analytics to see where the rest of your money goes.
 
 ## Tech
 
 Plain HTML, CSS and JavaScript (`index.html`, `styles.css`, `app.js`).
-Data persists in `localStorage` under the key `savings-tracker-v1`;
-clearing your browser's site data resets the tracker.
+Data persists in `localStorage` under the key `savings-tracker-v1` as
+`{ version: 2, goals: [...], expenses: [...] }`. Data saved by the
+older savings-only version (a bare array of goals under the same key)
+is migrated automatically — goals, statuses, colours and deposits are
+preserved, and expenses simply start empty. Clearing your browser's
+site data resets the tracker.
 
 ## License
 

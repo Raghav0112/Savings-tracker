@@ -3,129 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Savings Tracker — save up for the things you want to buy. Add a product, its price and a timeline, and see exactly how much to save every month." />
+  <meta name="description" content="Savings & Expenses Tracker — save up for the things you want to buy, track everyday spending with a fast tap keypad, and see it all in one analytics page." />
   <meta name="theme-color" content="#000000" />
-  <title>Savings Tracker</title>
+  <title>Savings &amp; Expenses Tracker</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
-
-  <header class="app-header">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">₹</span>
-      <div>
-        <h1>Savings Tracker</h1>
-        <p>Save up. Buy it. No stress.</p>
-      </div>
-    </div>
-    <button id="addGoalBtn" class="btn btn-primary" type="button">＋ Add something to save for</button>
-  </header>
-
   <main class="container">
-    <!-- Summary band -->
-    <section class="summary" aria-label="Savings summary">
-      <article class="stat-card neon-cyan">
-        <span class="stat-label">Save every month</span>
-        <strong class="stat-value" id="summaryMonthly">₹0</strong>
-        <span class="stat-sub" id="summaryMonthlySub">across all your goals</span>
-      </article>
-      <article class="stat-card neon-green">
-        <span class="stat-label">Saved so far</span>
-        <strong class="stat-value" id="summarySaved">₹0</strong>
-        <span class="stat-sub" id="summarySavedSub">of ₹0 total</span>
-      </article>
-      <article class="stat-card neon-pink">
-        <span class="stat-label">Still to save</span>
-        <strong class="stat-value" id="summaryRemaining">₹0</strong>
-        <span class="stat-sub" id="summaryRemainingSub">you've got this</span>
-      </article>
-      <article class="stat-card neon-violet">
-        <span class="stat-label">Overall progress</span>
-        <strong class="stat-value" id="summaryProgress">0%</strong>
-        <div class="progress-track" role="progressbar" aria-label="Overall savings progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="summaryProgressBarWrap">
-          <div class="progress-fill gradient-fill" id="summaryProgressBar"></div>
-        </div>
-      </article>
-    </section>
+    <!-- ============ SAVINGS ============ -->
+    <section id="panelSavings" class="panel-view" aria-labelledby="savingsHeading">
+      <div class="page-head">
+        <h1 id="savingsHeading">Savings</h1>
+        <button id="addGoalBtn" class="btn btn-primary btn-pill" type="button">＋ Add goal</button>
+      </div>
 
-    <!-- Tabs -->
-    <nav class="tabs" role="tablist" aria-label="Savings views">
-      <button class="tab is-active" id="tabGoals" role="tab" aria-selected="true" aria-controls="panelGoals" type="button">My Goals</button>
-      <button class="tab" id="tabAnalysis" role="tab" aria-selected="false" aria-controls="panelAnalysis" type="button">Analysis</button>
-    </nav>
+      <section class="summary" aria-label="Savings summary">
+        <article class="stat-card">
+          <span class="stat-label">Save every month</span>
+          <strong class="stat-value" id="summaryMonthly">₹0</strong>
+          <span class="stat-sub" id="summaryMonthlySub">across all your goals</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Saved so far</span>
+          <strong class="stat-value" id="summarySaved">₹0</strong>
+          <span class="stat-sub" id="summarySavedSub">of ₹0 total</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Still to save</span>
+          <strong class="stat-value" id="summaryRemaining">₹0</strong>
+          <span class="stat-sub" id="summaryRemainingSub">you've got this</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Overall progress</span>
+          <strong class="stat-value" id="summaryProgress">0%</strong>
+          <div class="progress-track" role="progressbar" aria-label="Overall savings progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="summaryProgressBarWrap">
+            <div class="progress-fill progress-fill-light" id="summaryProgressBar"></div>
+          </div>
+        </article>
+      </section>
 
-    <!-- Goals panel -->
-    <section id="panelGoals" role="tabpanel" aria-labelledby="tabGoals">
       <div id="emptyState" class="empty-state" hidden>
         <div class="empty-icon" aria-hidden="true">🎯</div>
         <h2>Nothing here yet</h2>
         <p>Add the first thing you want to buy — a trip, a phone, anything — and we'll work out how much to save each month.</p>
-        <button class="btn btn-primary" type="button" data-action="open-add">＋ Add your first goal</button>
+        <button class="btn btn-primary btn-pill" type="button" data-action="open-add">＋ Add your first goal</button>
       </div>
       <div id="goalsGrid" class="goals-grid"></div>
     </section>
 
-    <!-- Analysis panel -->
-    <section id="panelAnalysis" role="tabpanel" aria-labelledby="tabAnalysis" hidden>
-      <div id="analysisEmpty" class="empty-state" hidden>
-        <div class="empty-icon" aria-hidden="true">📊</div>
-        <h2>No savings to analyse yet</h2>
-        <p>Add a goal and log your first deposit — your charts, streak and pace will show up here.</p>
-        <button class="btn btn-primary" type="button" data-action="open-add">＋ Add a goal</button>
+    <!-- ============ EXPENSES ============ -->
+    <section id="panelExpenses" class="panel-view" aria-labelledby="expensesHeading" hidden>
+      <div class="page-head">
+        <h1 id="expensesHeading">Expenses</h1>
+        <button id="addExpenseBtn" class="btn btn-primary btn-pill" type="button" aria-label="Add an expense">＋ Add</button>
       </div>
 
-      <div id="analysisContent">
-        <section class="analysis-grid" aria-label="Savings analysis">
-          <article class="panel panel-wide">
-            <div class="panel-head">
-              <h2>Savings over time</h2>
-              <div class="range-toggle" role="group" aria-label="Chart range">
-                <button type="button" class="range-btn" data-range="6">6M</button>
-                <button type="button" class="range-btn is-active" data-range="12">12M</button>
-                <button type="button" class="range-btn" data-range="all">All</button>
-              </div>
-            </div>
-            <div id="chartWrap" class="chart-wrap"></div>
-            <p class="panel-note" id="chartNote"></p>
-          </article>
+      <div class="filter-row" role="group" aria-label="Expense period filter">
+        <button type="button" class="filter-pill" data-expense-filter="today">Today</button>
+        <button type="button" class="filter-pill" data-expense-filter="week">This Week</button>
+        <button type="button" class="filter-pill is-active" data-expense-filter="month">This Month</button>
+        <button type="button" class="filter-pill" data-expense-filter="all">All</button>
+      </div>
 
-          <article class="panel">
-            <h2>Goal status</h2>
-            <div class="donut-wrap">
-              <div id="donutWrap"></div>
-              <ul class="legend" id="donutLegend"></ul>
-            </div>
-          </article>
+      <div id="expensesEmpty" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">🧾</div>
+        <h2>No expenses yet</h2>
+        <p>Tap ＋ Add, punch in the amount on the keypad, pick a category and save — it takes two seconds.</p>
+        <button class="btn btn-primary btn-pill" type="button" data-action="open-expense-entry">＋ Add your first expense</button>
+      </div>
 
-          <article class="panel">
-            <h2>Highlights</h2>
-            <ul class="highlights" id="highlights"></ul>
-          </article>
+      <div id="expensesList" class="expenses-list"></div>
 
-          <article class="panel panel-wide">
-            <h2>Goal pace</h2>
-            <div id="paceList" class="pace-list"></div>
-          </article>
+      <div class="total-bar" id="expensesTotalBar">
+        <span class="total-label">Total</span>
+        <strong class="total-value" id="expensesTotal">₹0</strong>
+      </div>
+    </section>
 
-          <article class="panel panel-wide">
-            <h2>Recent deposits</h2>
-            <div id="recentDeposits"></div>
+    <!-- ============ ANALYTICS ============ -->
+    <section id="panelAnalytics" class="panel-view" aria-labelledby="analyticsHeading" hidden>
+      <div class="page-head">
+        <h1 id="analyticsHeading">Analytics</h1>
+      </div>
+
+      <h2 class="section-title">Spending</h2>
+      <div id="spendingEmpty" class="empty-state empty-state-small" hidden>
+        <p>No expenses logged yet — your spending insights will appear here once you add some.</p>
+        <button class="btn btn-primary btn-pill" type="button" data-action="open-expense-entry">＋ Add an expense</button>
+      </div>
+      <div id="spendingContent">
+        <section class="summary" aria-label="Spending summary">
+          <article class="stat-card">
+            <span class="stat-label">Spent this month</span>
+            <strong class="stat-value" id="spentThisMonth">₹0</strong>
+            <span class="stat-sub" id="spentThisMonthSub">this month</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Daily average</span>
+            <strong class="stat-value" id="dailyAverage">₹0</strong>
+            <span class="stat-sub">per day this month</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Top category</span>
+            <strong class="stat-value stat-value-small" id="topCategory">—</strong>
+            <span class="stat-sub" id="topCategorySub">this month</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Net this month</span>
+            <strong class="stat-value" id="netThisMonth">₹0</strong>
+            <span class="stat-sub" id="netThisMonthSub">credits − expenses</span>
           </article>
         </section>
+
+        <article class="card">
+          <h3 class="card-title">Where it goes</h3>
+          <div id="categoryBreakdown"></div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Last 6 months</h3>
+          <div id="spendingTrend" class="trend"></div>
+          <p class="panel-note" id="spendingTrendNote"></p>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Credits vs expenses</h3>
+          <div id="creditsVsExpenses"></div>
+        </article>
       </div>
+
+      <h2 class="section-title">Savings</h2>
+      <div id="analysisEmpty" class="empty-state empty-state-small" hidden>
+        <p>No savings goals yet — add one and your charts, streak and pace will show up here.</p>
+        <button class="btn btn-primary btn-pill" type="button" data-action="open-add">＋ Add a goal</button>
+      </div>
+      <div id="analysisContent">
+        <article class="card">
+          <div class="panel-head">
+            <h3 class="card-title">Savings over time</h3>
+            <div class="range-toggle" role="group" aria-label="Chart range">
+              <button type="button" class="range-btn" data-range="6">6M</button>
+              <button type="button" class="range-btn is-active" data-range="12">12M</button>
+              <button type="button" class="range-btn" data-range="all">All</button>
+            </div>
+          </div>
+          <div id="chartWrap" class="chart-wrap"></div>
+          <p class="panel-note" id="chartNote"></p>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Goal status</h3>
+          <div class="donut-wrap">
+            <div id="donutWrap"></div>
+            <ul class="legend" id="donutLegend"></ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Highlights</h3>
+          <ul class="highlights" id="highlights"></ul>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Goal pace</h3>
+          <div id="paceList" class="pace-list"></div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Recent deposits</h3>
+          <div id="recentDeposits"></div>
+        </article>
+      </div>
+
+      <p class="storage-note">Your data stays in this browser (localStorage) — nothing is uploaded anywhere.</p>
     </section>
   </main>
 
-  <footer class="app-footer">
-    <p>Your data stays in this browser (localStorage) — nothing is uploaded anywhere.</p>
-  </footer>
+  <!-- ============ EXPENSE ENTRY (Tap style) ============ -->
+  <div class="entry-screen" id="expenseEntry" hidden role="dialog" aria-modal="true" aria-labelledby="entryAmountLabel">
+    <div class="entry-inner">
+      <button class="icon-btn entry-close" type="button" id="closeEntryBtn" aria-label="Close">✕</button>
 
-  <!-- Add / edit goal modal -->
+      <p class="entry-label" id="entryAmountLabel">How much?</p>
+      <div class="entry-amount" id="entryAmount" aria-live="polite">₹ 0</div>
+      <hr class="entry-rule" />
+
+      <div class="category-row" id="entryCategories" role="radiogroup" aria-label="Expense category"></div>
+
+      <div class="date-row" role="group" aria-label="Expense date">
+        <button type="button" class="date-pill is-active" data-entry-date="today">Today</button>
+        <button type="button" class="date-pill" data-entry-date="yesterday">Yesterday</button>
+        <button type="button" class="date-pill" data-entry-date="pick">Pick date</button>
+        <input type="date" id="entryDateInput" class="date-input" aria-label="Pick a date" hidden />
+      </div>
+
+      <button type="button" class="add-note-btn" id="entryAddNoteBtn">+ add note</button>
+      <input type="text" id="entryNote" class="note-input" placeholder="Note (optional)" maxlength="80" autocomplete="off" hidden aria-label="Expense note" />
+
+      <div class="credit-row">
+        <button type="button" class="credit-toggle" id="entryCreditToggle" aria-pressed="false">Credit</button>
+      </div>
+
+      <div class="keypad" id="entryKeypad" aria-label="Amount keypad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key=".">.</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="back" aria-label="Backspace">←</button>
+      </div>
+
+      <button type="button" class="btn btn-save" id="entrySaveBtn" disabled>Save</button>
+    </div>
+  </div>
+
+  <!-- ============ EDIT EXPENSE SHEET ============ -->
+  <div class="modal-backdrop" id="expenseModal" hidden>
+    <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+      <h2 class="sheet-title" id="expenseModalTitle">Edit Expense</h2>
+      <form id="expenseForm" novalidate>
+        <input type="hidden" id="expenseId" />
+
+        <span class="field-label">Amount</span>
+        <div class="amount-row">
+          <input type="number" id="expenseAmount" class="amount-input" min="0" step="any" inputmode="decimal" aria-label="Expense amount in rupees" required />
+          <button type="button" class="credit-toggle" id="expenseCreditToggle" aria-pressed="false">Credit</button>
+        </div>
+
+        <span class="field-label">Category</span>
+        <div class="category-row" id="expenseCategories" role="radiogroup" aria-label="Expense category"></div>
+
+        <label class="field">
+          <span>Note</span>
+          <input type="text" id="expenseNote" placeholder="Note (optional)" maxlength="80" autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span>Date</span>
+          <input type="date" id="expenseDate" class="date-input date-input-wide" />
+        </label>
+
+        <p class="form-error" id="expenseFormError" role="alert" hidden></p>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" id="cancelExpenseBtn">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="saveExpenseBtn">Save</button>
+        </div>
+        <button class="btn btn-danger-ghost" type="button" id="deleteExpenseBtn">Delete expense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ ADD / EDIT GOAL SHEET ============ -->
   <div class="modal-backdrop" id="goalModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
       <div class="modal-head">
-        <h2 id="goalModalTitle">Add something to save for</h2>
+        <h2 class="sheet-title sheet-title-left" id="goalModalTitle">Add something to save for</h2>
         <button class="icon-btn" type="button" id="closeModalBtn" aria-label="Close">✕</button>
       </div>
 
@@ -199,6 +338,19 @@
       </form>
     </div>
   </div>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="bottom-nav" aria-label="Main">
+    <button type="button" class="nav-btn is-active" id="navSavings" aria-current="page">
+      <span class="nav-icon" aria-hidden="true">🎯</span><span>Savings</span>
+    </button>
+    <button type="button" class="nav-btn" id="navExpenses">
+      <span class="nav-icon" aria-hidden="true">🧾</span><span>Expenses</span>
+    </button>
+    <button type="button" class="nav-btn" id="navAnalytics">
+      <span class="nav-icon" aria-hidden="true">📈</span><span>Analytics</span>
+    </button>
+  </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
