@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Savings & Expenses Tracker — save up for the things you want to buy, track everyday spending with a fast tap keypad, and see it all in one analytics page." />
+  <meta name="description" content="Savings & Expenses Tracker — save up for the things you want to buy, track everyday spending with a fast tap keypad, and explore separate savings and expenses analysis pages." />
   <meta name="theme-color" content="#000000" />
   <title>Savings &amp; Expenses Tracker</title>
   <link rel="stylesheet" href="styles.css" />
@@ -14,7 +14,10 @@
     <section id="panelSavings" class="panel-view" aria-labelledby="savingsHeading">
       <div class="page-head">
         <h1 id="savingsHeading">Savings</h1>
-        <button id="addGoalBtn" class="btn btn-primary btn-pill" type="button">＋ Add goal</button>
+        <div class="page-actions">
+          <button id="savingsAnalysisBtn" class="btn btn-outline btn-pill" type="button" data-open-analysis="savings">📈 Analysis</button>
+          <button id="addGoalBtn" class="btn btn-primary btn-pill" type="button">＋ Add goal</button>
+        </div>
       </div>
 
       <section class="summary" aria-label="Savings summary">
@@ -55,7 +58,10 @@
     <section id="panelExpenses" class="panel-view" aria-labelledby="expensesHeading" hidden>
       <div class="page-head">
         <h1 id="expensesHeading">Expenses</h1>
-        <button id="addExpenseBtn" class="btn btn-primary btn-pill" type="button" aria-label="Add an expense">＋ Add</button>
+        <div class="page-actions">
+          <button id="expensesAnalysisBtn" class="btn btn-outline btn-pill" type="button" data-open-analysis="expenses">📈 Analysis</button>
+          <button id="addExpenseBtn" class="btn btn-primary btn-pill" type="button" aria-label="Add an expense">＋ Add</button>
+        </div>
       </div>
 
       <div class="filter-row" role="group" aria-label="Expense period filter">
@@ -86,94 +92,103 @@
         <h1 id="analyticsHeading">Analytics</h1>
       </div>
 
-      <h2 class="section-title">Spending</h2>
-      <div id="spendingEmpty" class="empty-state empty-state-small" hidden>
-        <p>No expenses logged yet — your spending insights will appear here once you add some.</p>
-        <button class="btn btn-primary btn-pill" type="button" data-action="open-expense-entry">＋ Add an expense</button>
-      </div>
-      <div id="spendingContent">
-        <section class="summary" aria-label="Spending summary">
-          <article class="stat-card">
-            <span class="stat-label">Spent this month</span>
-            <strong class="stat-value" id="spentThisMonth">₹0</strong>
-            <span class="stat-sub" id="spentThisMonthSub">this month</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Daily average</span>
-            <strong class="stat-value" id="dailyAverage">₹0</strong>
-            <span class="stat-sub">per day this month</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Top category</span>
-            <strong class="stat-value stat-value-small" id="topCategory">—</strong>
-            <span class="stat-sub" id="topCategorySub">this month</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Net this month</span>
-            <strong class="stat-value" id="netThisMonth">₹0</strong>
-            <span class="stat-sub" id="netThisMonthSub">credits − expenses</span>
-          </article>
-        </section>
-
-        <article class="card">
-          <h3 class="card-title">Where it goes</h3>
-          <div id="categoryBreakdown"></div>
-        </article>
-
-        <article class="card">
-          <h3 class="card-title">Last 6 months</h3>
-          <div id="spendingTrend" class="trend"></div>
-          <p class="panel-note" id="spendingTrendNote"></p>
-        </article>
-
-        <article class="card">
-          <h3 class="card-title">Credits vs expenses</h3>
-          <div id="creditsVsExpenses"></div>
-        </article>
+      <div class="analysis-switch" role="group" aria-label="Choose analysis page">
+        <button type="button" class="analysis-switch-btn is-active" id="analysisSavingsBtn" data-analysis-page="savings" aria-pressed="true">Savings Analysis</button>
+        <button type="button" class="analysis-switch-btn" id="analysisExpensesBtn" data-analysis-page="expenses" aria-pressed="false">Expenses Analysis</button>
       </div>
 
-      <h2 class="section-title">Savings</h2>
-      <div id="analysisEmpty" class="empty-state empty-state-small" hidden>
-        <p>No savings goals yet — add one and your charts, streak and pace will show up here.</p>
-        <button class="btn btn-primary btn-pill" type="button" data-action="open-add">＋ Add a goal</button>
-      </div>
-      <div id="analysisContent">
-        <article class="card">
-          <div class="panel-head">
-            <h3 class="card-title">Savings over time</h3>
-            <div class="range-toggle" role="group" aria-label="Chart range">
-              <button type="button" class="range-btn" data-range="6">6M</button>
-              <button type="button" class="range-btn is-active" data-range="12">12M</button>
-              <button type="button" class="range-btn" data-range="all">All</button>
+      <section id="savingsAnalysisPage" class="analysis-page" aria-labelledby="savingsAnalysisHeading">
+        <h2 class="section-title analysis-title" id="savingsAnalysisHeading">Savings Analysis</h2>
+        <div id="analysisEmpty" class="empty-state empty-state-small" hidden>
+          <p>No savings goals yet — add one and your charts, streak and pace will show up here.</p>
+          <button class="btn btn-primary btn-pill" type="button" data-action="open-add">＋ Add a goal</button>
+        </div>
+        <div id="analysisContent">
+          <article class="card">
+            <div class="panel-head">
+              <h3 class="card-title">Savings over time</h3>
+              <div class="range-toggle" role="group" aria-label="Chart range">
+                <button type="button" class="range-btn" data-range="6">6M</button>
+                <button type="button" class="range-btn is-active" data-range="12">12M</button>
+                <button type="button" class="range-btn" data-range="all">All</button>
+              </div>
             </div>
-          </div>
-          <div id="chartWrap" class="chart-wrap"></div>
-          <p class="panel-note" id="chartNote"></p>
-        </article>
+            <div id="chartWrap" class="chart-wrap"></div>
+            <p class="panel-note" id="chartNote"></p>
+          </article>
 
-        <article class="card">
-          <h3 class="card-title">Goal status</h3>
-          <div class="donut-wrap">
-            <div id="donutWrap"></div>
-            <ul class="legend" id="donutLegend"></ul>
-          </div>
-        </article>
+          <article class="card">
+            <h3 class="card-title">Goal status</h3>
+            <div class="donut-wrap">
+              <div id="donutWrap"></div>
+              <ul class="legend" id="donutLegend"></ul>
+            </div>
+          </article>
 
-        <article class="card">
-          <h3 class="card-title">Highlights</h3>
-          <ul class="highlights" id="highlights"></ul>
-        </article>
+          <article class="card">
+            <h3 class="card-title">Highlights</h3>
+            <ul class="highlights" id="highlights"></ul>
+          </article>
 
-        <article class="card">
-          <h3 class="card-title">Goal pace</h3>
-          <div id="paceList" class="pace-list"></div>
-        </article>
+          <article class="card">
+            <h3 class="card-title">Goal pace</h3>
+            <div id="paceList" class="pace-list"></div>
+          </article>
 
-        <article class="card">
-          <h3 class="card-title">Recent deposits</h3>
-          <div id="recentDeposits"></div>
-        </article>
-      </div>
+          <article class="card">
+            <h3 class="card-title">Recent deposits</h3>
+            <div id="recentDeposits"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="expensesAnalysisPage" class="analysis-page" aria-labelledby="expensesAnalysisHeading" hidden>
+        <h2 class="section-title analysis-title" id="expensesAnalysisHeading">Expenses Analysis</h2>
+        <div id="spendingEmpty" class="empty-state empty-state-small" hidden>
+          <p>No expenses logged yet — your spending insights will appear here once you add some.</p>
+          <button class="btn btn-primary btn-pill" type="button" data-action="open-expense-entry">＋ Add an expense</button>
+        </div>
+        <div id="spendingContent">
+          <section class="summary" aria-label="Spending summary">
+            <article class="stat-card">
+              <span class="stat-label">Spent this month</span>
+              <strong class="stat-value" id="spentThisMonth">₹0</strong>
+              <span class="stat-sub" id="spentThisMonthSub">this month</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Daily average</span>
+              <strong class="stat-value" id="dailyAverage">₹0</strong>
+              <span class="stat-sub">per day this month</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Top category</span>
+              <strong class="stat-value stat-value-small" id="topCategory">—</strong>
+              <span class="stat-sub" id="topCategorySub">this month</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Net this month</span>
+              <strong class="stat-value" id="netThisMonth">₹0</strong>
+              <span class="stat-sub" id="netThisMonthSub">credits − expenses</span>
+            </article>
+          </section>
+
+          <article class="card">
+            <h3 class="card-title">Where it goes</h3>
+            <div id="categoryBreakdown"></div>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">Last 6 months</h3>
+            <div id="spendingTrend" class="trend"></div>
+            <p class="panel-note" id="spendingTrendNote"></p>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">Credits vs expenses</h3>
+            <div id="creditsVsExpenses"></div>
+          </article>
+        </div>
+      </section>
 
       <p class="storage-note">Your data stays in this browser (localStorage) — nothing is uploaded anywhere.</p>
     </section>

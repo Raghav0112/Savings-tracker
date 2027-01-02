@@ -7,8 +7,10 @@ A small, dependency-free web app with two trackers in one uniform design:
   **every month** (and every week, and the month you'll be done by).
 - **Expenses** — log everyday spending in seconds with a big tap keypad:
   amount, category, date, note, done. Credits (money in) supported too.
-- **Analytics** — spending insights *and* savings analysis on one page.
-  No Pro version, no paywall, everything unlocked. 🔓
+- **Analytics** — two separate analysis pages, **Savings Analysis**
+  and **Expenses Analysis**, switched with a segmented control at the
+  top of the Analytics tab. No Pro version, no paywall, everything
+  unlocked. 🔓
 
 Pure black background, dark-grey rounded cards and pills, white bold
 headings — the same design system across every page, with each savings
@@ -28,7 +30,7 @@ goal's unique colour and each expense category's colour as accents.
   still-to-save totals, and Add money is only offered for on-track goals.
 - **Unique colour per product** — every goal is automatically assigned
   its own distinct colour (never shared with another goal, even with
-  lots of goals), shown on its icon, progress bar and Analytics rows.
+  lots of goals), shown on its icon, progress bar and Savings Analysis rows.
   Pick a different swatch or a custom colour in the add/edit form; a
   colour already used by another goal is swapped for a unique one.
 - **Goal cards** — monthly & weekly amount, progress bar and %, amount
@@ -57,20 +59,30 @@ goal's unique colour and each expense category's colour as accents.
 - **Edit any entry** — tap it to change amount, category, note, date
   or Credit, or delete it, in a bottom-sheet form.
 
-### Analytics (unlocked)
-- **Spending** — spent this month, daily average, top category, net
-  this month; **where it goes** category breakdown with amounts and %;
-  **last-6-months** spending trend; **credits vs expenses** with net.
-- **Savings** — savings-over-time chart (**6M / 12M / All**),
-  goal-status donut, highlights (overall progress, total saved, still
-  to save, monthly commitment, saved this month, saving streak,
-  projected all-funded date), per-goal pace (**Ahead / On track /
-  Behind / Ready to buy**, or the goal's status) with projected finish
-  dates, and recent deposits.
+### Analytics (unlocked, separate pages)
+The **Analytics** tab opens an analysis area with a segmented switch
+(**Savings Analysis | Expenses Analysis**, white selected pill) between
+two separate pages; the last-selected page is remembered for the
+session. There is also an **📈 Analysis** button in the Savings header
+(opening Savings Analysis) and in the Expenses header (opening
+Expenses Analysis).
+- **Savings Analysis** — highlights (overall progress, total saved,
+  still to save, monthly commitment, saved this month, saving streak,
+  projected all-funded date), savings-over-time chart
+  (**6M / 12M / All**), goal-status donut, per-goal pace
+  (**Ahead / On track / Behind / Ready to buy**, or the goal's status)
+  with projected finish dates, and recent deposits. Its own empty
+  state shows until you add a goal.
+- **Expenses Analysis** — spent this month, daily average, top
+  category, net this month; **where it goes** category breakdown with
+  amounts and %; **last-6-months** spending trend; **credits vs
+  expenses** with net. Its own empty state shows until you log an
+  expense.
 
 ### Design & data
 - **Uniform design** — bottom navigation (**Savings / Expenses /
-  Analytics**), pure black `#000`, dark-grey surfaces, very rounded
+  Analytics**, with the two analysis pages under Analytics), pure
+  black `#000`, dark-grey surfaces, very rounded
   pills and cards, white selected states, on phone and laptop alike
   (content is centred with a max width on desktop).
 - **Private by design** — everything is stored in your browser's
@@ -100,7 +112,8 @@ Want a ₹60,000 phone in 6 months?
 
 > Save **₹10,000 every month** — about ₹2,308 a week — and you'll be
 > done by the 6th month. Meanwhile, tap in your daily expenses and
-> check Analytics to see where the rest of your money goes.
+> check Expenses Analysis to see where the rest of your money goes,
+> and Savings Analysis to watch the phone fund grow.
 
 ## Tech
 

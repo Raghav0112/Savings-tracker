@@ -285,6 +285,16 @@ if (IS_BROWSER) {
 }
 
 let activeTab = "savings";
+/* Which separate analysis page is showing; remembered for the session. */
+let activeAnalysisPage = "savings";
+if (IS_BROWSER) {
+  try {
+    const savedAnalysisPage = sessionStorage.getItem("savings-tracker-analysis-page");
+    if (savedAnalysisPage === "savings" || savedAnalysisPage === "expenses") {
+      activeAnalysisPage = savedAnalysisPage;
+    }
+  } catch (err) { /* session storage unavailable — default to savings */ }
+}
 let chartRange = "12";
 let expenseFilter = "month";
 let selectedIcon = ICONS[0];
@@ -1062,8 +1072,7 @@ function renderRecentDeposits() {
     : '<p class="history-empty">No deposits yet — your latest savings will appear here.</p>';
 }
 
-function renderAnalytics() {
-  renderSpendingAnalytics();
+function renderSavingsAnalytics() {
   const hasGoals = goals.length > 0;
   $("analysisEmpty").hidden = hasGoals;
   $("analysisContent").hidden = !hasGoals;
@@ -1073,6 +1082,37 @@ function renderAnalytics() {
   renderHighlights();
   renderPace();
   renderRecentDeposits();
+}
+
+/* Keep the segmented switch and the two analysis pages in sync. */
+function syncAnalysisPage() {
+  const isSavings = activeAnalysisPage !== "expenses";
+  $("savingsAnalysisPage").hidden = !isSavings;
+  $("expensesAnalysisPage").hidden = isSavings;
+  $("analysisSavingsBtn").classList.toggle("is-active", isSavings);
+  $("analysisSavingsBtn").setAttribute("aria-pressed", String(isSavings));
+  $("analysisExpensesBtn").classList.toggle("is-active", !isSavings);
+  $("analysisExpensesBtn").setAttribute("aria-pressed", String(!isSavings));
+}
+
+function renderAnalytics() {
+  syncAnalysisPage();
+  if (activeAnalysisPage === "expenses") renderSpendingAnalytics();
+  else renderSavingsAnalytics();
+}
+
+function selectAnalysisPage(page) {
+  activeAnalysisPage = page === "expenses" ? "expenses" : "savings";
+  try {
+    sessionStorage.setItem("savings-tracker-analysis-page", activeAnalysisPage);
+  } catch (err) { /* session storage unavailable — keep it in memory */ }
+  renderAnalytics();
+}
+
+/* Direct entry points from the Savings / Expenses headers. */
+function openAnalysis(page) {
+  selectAnalysisPage(page);
+  selectTab("analytics");
 }
 
 function render() {
@@ -1276,6 +1316,12 @@ if (IS_BROWSER) {
       if (entry.dateChoice === "pick") $("entryDateInput").focus();
       return;
     }
+
+    const analysisPageBtn = event.target.closest("[data-analysis-page]");
+    if (analysisPageBtn) { selectAnalysisPage(analysisPageBtn.dataset.analysisPage); return; }
+
+    const openAnalysisBtn = event.target.closest("[data-open-analysis]");
+    if (openAnalysisBtn) { openAnalysis(openAnalysisBtn.dataset.openAnalysis); return; }
 
     const filterBtn = event.target.closest("[data-expense-filter]");
     if (filterBtn) { expenseFilter = filterBtn.dataset.expenseFilter; renderExpenses(); return; }

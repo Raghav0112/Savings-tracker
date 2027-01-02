@@ -40,8 +40,9 @@ input, select { font: inherit; }
 /* ---------- headings ---------- */
 .page-head {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 14px; margin: 10px 0 20px;
+  gap: 14px; margin: 10px 0 20px; flex-wrap: wrap;
 }
+.page-actions { display: flex; gap: 8px; margin-left: auto; }
 .page-head h1 {
   margin: 0; font-size: clamp(1.9rem, 6vw, 2.4rem);
   font-weight: 800; letter-spacing: -0.02em;
@@ -103,6 +104,29 @@ input, select { font: inherit; }
   border-radius: 999px; padding: 14px 24px; font-weight: 700; font-size: 1rem;
 }
 .filter-pill.is-active { background: #fff; color: #000; }
+
+/* Segmented switch between the two separate analysis pages. */
+.analysis-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: var(--surface); border-radius: 999px; padding: 6px;
+  margin-bottom: 4px;
+}
+.analysis-switch-btn {
+  border: 0; background: transparent; color: var(--muted);
+  border-radius: 999px; padding: 13px 8px;
+  font-weight: 700; font-size: 0.95rem; white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.analysis-switch-btn:hover { color: var(--text); }
+.analysis-switch-btn.is-active { background: #fff; color: #000; }
+.analysis-page .analysis-title { margin-top: 24px; }
+
+@media (max-width: 600px) {
+  .page-actions .btn { padding: 11px 15px; font-size: 0.92rem; }
+}
+@media (max-width: 380px) {
+  .analysis-switch-btn { font-size: 0.85rem; padding: 12px 4px; }
+}
 
 .range-toggle { display: flex; gap: 6px; }
 .range-btn {
