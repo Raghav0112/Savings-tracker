@@ -677,13 +677,12 @@ function openExpenseEntry() {
   $("entryNote").hidden = true;
   $("entryAddNoteBtn").hidden = false;
   renderEntry();
-  $("expenseEntry").hidden = false;
-  document.body.style.overflow = "hidden";
+  selectTab("tap");
 }
 
-function closeExpenseEntry() {
-  $("expenseEntry").hidden = true;
-  document.body.style.overflow = "";
+/* After saving (or Esc), land on History like the video. */
+function goToHistory() {
+  selectTab("history");
 }
 
 function pressKey(key) {
@@ -729,9 +728,8 @@ function saveEntryExpense() {
   };
   expenses.unshift(expense);
   saveState();
-  closeExpenseEntry();
-  selectTab("expenses");
   render();
+  goToHistory();
   const cat = categoryOf(expense);
   showToast(
     (expense.credit ? "Credit added: +" : "Added ") + money(expense.amount) +
@@ -1109,7 +1107,7 @@ function selectAnalysisPage(page) {
   renderAnalytics();
 }
 
-/* Direct entry points from the Savings / Expenses headers. */
+/* Direct entry points: Savings header button, History sliders icon. */
 function openAnalysis(page) {
   selectAnalysisPage(page);
   selectTab("analytics");
@@ -1285,23 +1283,37 @@ function addDeposit(goal, amount) {
 
 function selectTab(which) {
   activeTab = which;
-  const panels = { savings: "panelSavings", expenses: "panelExpenses", analytics: "panelAnalytics" };
-  const navs = { savings: "navSavings", expenses: "navExpenses", analytics: "navAnalytics" };
-  Object.keys(panels).forEach((key) => {
-    $(panels[key]).hidden = key !== which;
-    $(navs[key]).classList.toggle("is-active", key === which);
-    if (key === which) $(navs[key]).setAttribute("aria-current", "page");
+  /* Bottom nav like the video: Savings · History · Tap · Analytics.
+     History and Tap are separate pages. */
+  const panels = {
+    savings: "panelSavings", history: "panelExpenses",
+    tap: "panelAddExpense", analytics: "panelAnalytics",
+  };
+  const navs = {
+    savings: "navSavings", history: "navHistory",
+    tap: "navTap", analytics: "navAnalytics",
+  };
+  const activeNav = which;
+  Object.keys(panels).forEach((key) => { $(panels[key]).hidden = key !== which; });
+  Object.keys(navs).forEach((key) => {
+    $(navs[key]).classList.toggle("is-active", key === activeNav);
+    if (key === activeNav) $(navs[key]).setAttribute("aria-current", "page");
     else $(navs[key]).removeAttribute("aria-current");
   });
   if (which === "analytics") renderAnalytics();
-  if (which === "expenses") renderExpenses();
+  if (which === "history") renderExpenses();
   window.scrollTo({ top: 0 });
 }
 
 if (IS_BROWSER) {
+  /* Double-tapping (e.g. keypad numbers) must never zoom the page.
+     touch-action: manipulation in CSS handles the gesture; this stops
+     any residual dblclick zoom/selection. Pinch zoom still works. */
+  document.addEventListener("dblclick", (event) => event.preventDefault());
+
   document.addEventListener("click", (event) => {
     const keyBtn = event.target.closest("[data-key]");
-    if (keyBtn && !$("expenseEntry").hidden) { pressKey(keyBtn.dataset.key); return; }
+    if (keyBtn && !$("panelAddExpense").hidden) { pressKey(keyBtn.dataset.key); return; }
 
     const entryCat = event.target.closest("[data-entry-category]");
     if (entryCat) { entry.category = entryCat.dataset.entryCategory; renderEntry(); return; }
@@ -1442,16 +1454,16 @@ if (IS_BROWSER) {
 
   /* keyboard support for the keypad entry screen */
   document.addEventListener("keydown", (event) => {
-    if (!$("expenseEntry").hidden) {
+    if (!$("panelAddExpense").hidden) {
       const tag = (event.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") {
-        if (event.key === "Escape") closeExpenseEntry();
+        if (event.key === "Escape") goToHistory();
         return;
       }
       if (/^[0-9.]$/.test(event.key)) { pressKey(event.key); event.preventDefault(); }
       else if (event.key === "Backspace") { pressKey("back"); event.preventDefault(); }
       else if (event.key === "Enter") { saveEntryExpense(); event.preventDefault(); }
-      else if (event.key === "Escape") closeExpenseEntry();
+      else if (event.key === "Escape") goToHistory();
       return;
     }
     if (event.key === "Escape") {
@@ -1462,12 +1474,12 @@ if (IS_BROWSER) {
 
   /* bottom nav */
   $("navSavings").addEventListener("click", () => selectTab("savings"));
-  $("navExpenses").addEventListener("click", () => selectTab("expenses"));
+  $("navHistory").addEventListener("click", () => selectTab("history"));
+  /* Tap always opens a fresh ₹0 form, like the video. */
+  $("navTap").addEventListener("click", openExpenseEntry);
   $("navAnalytics").addEventListener("click", () => selectTab("analytics"));
 
   /* expenses wiring */
-  $("addExpenseBtn").addEventListener("click", openExpenseEntry);
-  $("closeEntryBtn").addEventListener("click", closeExpenseEntry);
   $("entrySaveBtn").addEventListener("click", saveEntryExpense);
   $("entryCreditToggle").addEventListener("click", () => {
     entry.credit = !entry.credit;

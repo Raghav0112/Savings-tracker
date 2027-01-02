@@ -5,8 +5,11 @@ A small, dependency-free web app with two trackers in one uniform design:
 - **Savings** — add a product, its total price and how many months you
   want to save over, and the app instantly tells you how much to save
   **every month** (and every week, and the month you'll be done by).
-- **Expenses** — log everyday spending in seconds with a big tap keypad:
-  amount, category, date, note, done. Credits (money in) supported too.
+- **Expenses** — two separate pages in the bottom navigation, like
+  Tappy: **History** (filters, day groups, totals) and **Tap**, where
+  you log everyday spending in seconds with a keypad: amount,
+  category, date, note, done — saving lands you back on History.
+  Credits (money in) supported too.
 - **Analytics** — two separate analysis pages, **Savings Analysis**
   and **Expenses Analysis**, switched with a segmented control at the
   top of the Analytics tab. No Pro version, no paywall, everything
@@ -44,15 +47,24 @@ goal's unique colour and each expense category's colour as accents.
   so far, still to save, and overall progress.
 
 ### Expenses
-- **Tap keypad entry** — "How much?", a huge ₹ amount, and a big
-  numeric keypad (works with touch, mouse, and your physical keyboard:
-  digits, `.`, Backspace, Enter to save, Esc to close).
+- **Separate History and Tap pages** — bottom navigation is
+  **Savings · History · Tap · Analytics**. **History** is the expenses
+  list; **Tap** (circled target icon) is the add-expense page with no
+  heading or back button — just "How much?" and the keypad. Saving
+  lands you on History with the new entry shown, and switching back
+  to Tap always shows a fresh ₹0 form. A sliders icon at the top of
+  History opens Expenses Analysis.
+- **Tap keypad entry** — "How much?", a big ₹ amount, and a numeric
+  keypad that fits one phone screen without scrolling (works with
+  touch, mouse, and your physical keyboard: digits, `.`, Backspace,
+  Enter to save). Save is grey until an amount is entered, then
+  white. Double-tapping keys never zooms the page.
 - **Categories with emoji + colour** — 🍔 Food, 🚕 Transport,
   🛍️ Shopping, 🎬 Entertainment, 🛒 Groceries, 🧾 Bills, 💊 Health,
   ✨ Other. The selected pill is outlined and tinted in its colour.
 - **Today / Yesterday / Pick date**, an optional **note**, and a
   **Credit** toggle for money coming in (shown in green with a `+`).
-- **History** — filter pills **Today / This Week / This Month / All**
+- **History page** — filter pills **Today / This Week / This Month / All**
   (selected pill is white), entries grouped by day with day totals,
   category icon circles, notes and times, and a **Total** bar for the
   filtered period (credits offset expenses).
@@ -64,8 +76,8 @@ The **Analytics** tab opens an analysis area with a segmented switch
 (**Savings Analysis | Expenses Analysis**, white selected pill) between
 two separate pages; the last-selected page is remembered for the
 session. There is also an **📈 Analysis** button in the Savings header
-(opening Savings Analysis) and in the Expenses header (opening
-Expenses Analysis).
+(opening Savings Analysis) and a sliders icon at the top of History
+(opening Expenses Analysis).
 - **Savings Analysis** — highlights (overall progress, total saved,
   still to save, monthly commitment, saved this month, saving streak,
   projected all-funded date), savings-over-time chart
@@ -80,11 +92,13 @@ Expenses Analysis).
   expense.
 
 ### Design & data
-- **Uniform design** — bottom navigation (**Savings / Expenses /
-  Analytics**, with the two analysis pages under Analytics), pure
-  black `#000`, dark-grey surfaces, very rounded
-  pills and cards, white selected states, on phone and laptop alike
-  (content is centred with a max width on desktop).
+- **Uniform, mobile-friendly design** — bottom navigation
+  (**Savings · History · Tap · Analytics**, with the two analysis
+  pages under Analytics), pure black `#000`, dark-grey surfaces, very
+  rounded pills and cards, white selected states, standard readable
+  text sizes, safe-area-aware layout, and no double-tap zoom — on
+  phone and laptop alike (content is centred with a max width on
+  desktop).
 - **Private by design** — everything is stored in your browser's
   `localStorage`. No account, no server, nothing is uploaded. Each
   browser/device has its own separate data.

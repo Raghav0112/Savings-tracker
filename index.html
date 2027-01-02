@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Savings & Expenses Tracker — save up for the things you want to buy, track everyday spending with a fast tap keypad, and explore separate savings and expenses analysis pages." />
   <meta name="theme-color" content="#000000" />
   <title>Savings &amp; Expenses Tracker</title>
@@ -54,14 +54,13 @@
       <div id="goalsGrid" class="goals-grid"></div>
     </section>
 
-    <!-- ============ EXPENSES ============ -->
+    <!-- ============ HISTORY (expenses list page) ============ -->
     <section id="panelExpenses" class="panel-view" aria-labelledby="expensesHeading" hidden>
       <div class="page-head">
         <h1 id="expensesHeading">Expenses</h1>
-        <div class="page-actions">
-          <button id="expensesAnalysisBtn" class="btn btn-outline btn-pill" type="button" data-open-analysis="expenses">📈 Analysis</button>
-          <button id="addExpenseBtn" class="btn btn-primary btn-pill" type="button" aria-label="Add an expense">＋ Add</button>
-        </div>
+        <button id="expensesAnalysisBtn" class="icon-btn sliders-btn" type="button" data-open-analysis="expenses" aria-label="Open Expenses Analysis" title="Expenses Analysis">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="8" x2="21" y2="8"/><circle cx="9" cy="8" r="2.4" fill="#000"/><line x1="3" y1="16" x2="21" y2="16"/><circle cx="15" cy="16" r="2.4" fill="#000"/></svg>
+        </button>
       </div>
 
       <div class="filter-row" role="group" aria-label="Expense period filter">
@@ -74,7 +73,7 @@
       <div id="expensesEmpty" class="empty-state" hidden>
         <div class="empty-icon" aria-hidden="true">🧾</div>
         <h2>No expenses yet</h2>
-        <p>Tap ＋ Add, punch in the amount on the keypad, pick a category and save — it takes two seconds.</p>
+        <p>Head to <strong>Tap</strong> below, punch in the amount on the keypad, pick a category and save — it takes two seconds.</p>
         <button class="btn btn-primary btn-pill" type="button" data-action="open-expense-entry">＋ Add your first expense</button>
       </div>
 
@@ -84,6 +83,45 @@
         <span class="total-label">Total</span>
         <strong class="total-value" id="expensesTotal">₹0</strong>
       </div>
+    </section>
+
+    <!-- ============ TAP (add expense page, like the video) ============ -->
+    <section id="panelAddExpense" class="panel-view entry-page" aria-label="Tap — add an expense" hidden>
+      <p class="entry-label" id="entryAmountLabel">How much?</p>
+      <div class="entry-amount" id="entryAmount" aria-live="polite">₹ 0</div>
+      <hr class="entry-rule" />
+
+      <div class="category-row" id="entryCategories" role="radiogroup" aria-label="Expense category"></div>
+
+      <div class="date-row" role="group" aria-label="Expense date">
+      <button type="button" class="date-pill is-active" data-entry-date="today">Today</button>
+      <button type="button" class="date-pill" data-entry-date="yesterday">Yesterday</button>
+      <button type="button" class="date-pill" data-entry-date="pick">Pick date</button>
+      <input type="date" id="entryDateInput" class="date-input" aria-label="Pick a date" hidden />
+      </div>
+
+      <div class="entry-meta-row">
+        <button type="button" class="add-note-btn" id="entryAddNoteBtn">+ add note</button>
+        <input type="text" id="entryNote" class="note-input" placeholder="Note (optional)" maxlength="80" autocomplete="off" hidden aria-label="Expense note" />
+        <button type="button" class="credit-toggle" id="entryCreditToggle" aria-pressed="false">Credit</button>
+      </div>
+
+      <div class="keypad" id="entryKeypad" aria-label="Amount keypad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key=".">.</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" data-key="back" aria-label="Backspace">←</button>
+      </div>
+
+      <button type="button" class="btn btn-save" id="entrySaveBtn" disabled>Save</button>
     </section>
 
     <!-- ============ ANALYTICS ============ -->
@@ -193,50 +231,6 @@
       <p class="storage-note">Your data stays in this browser (localStorage) — nothing is uploaded anywhere.</p>
     </section>
   </main>
-
-  <!-- ============ EXPENSE ENTRY (Tap style) ============ -->
-  <div class="entry-screen" id="expenseEntry" hidden role="dialog" aria-modal="true" aria-labelledby="entryAmountLabel">
-    <div class="entry-inner">
-      <button class="icon-btn entry-close" type="button" id="closeEntryBtn" aria-label="Close">✕</button>
-
-      <p class="entry-label" id="entryAmountLabel">How much?</p>
-      <div class="entry-amount" id="entryAmount" aria-live="polite">₹ 0</div>
-      <hr class="entry-rule" />
-
-      <div class="category-row" id="entryCategories" role="radiogroup" aria-label="Expense category"></div>
-
-      <div class="date-row" role="group" aria-label="Expense date">
-        <button type="button" class="date-pill is-active" data-entry-date="today">Today</button>
-        <button type="button" class="date-pill" data-entry-date="yesterday">Yesterday</button>
-        <button type="button" class="date-pill" data-entry-date="pick">Pick date</button>
-        <input type="date" id="entryDateInput" class="date-input" aria-label="Pick a date" hidden />
-      </div>
-
-      <button type="button" class="add-note-btn" id="entryAddNoteBtn">+ add note</button>
-      <input type="text" id="entryNote" class="note-input" placeholder="Note (optional)" maxlength="80" autocomplete="off" hidden aria-label="Expense note" />
-
-      <div class="credit-row">
-        <button type="button" class="credit-toggle" id="entryCreditToggle" aria-pressed="false">Credit</button>
-      </div>
-
-      <div class="keypad" id="entryKeypad" aria-label="Amount keypad">
-        <button type="button" data-key="1">1</button>
-        <button type="button" data-key="2">2</button>
-        <button type="button" data-key="3">3</button>
-        <button type="button" data-key="4">4</button>
-        <button type="button" data-key="5">5</button>
-        <button type="button" data-key="6">6</button>
-        <button type="button" data-key="7">7</button>
-        <button type="button" data-key="8">8</button>
-        <button type="button" data-key="9">9</button>
-        <button type="button" data-key=".">.</button>
-        <button type="button" data-key="0">0</button>
-        <button type="button" data-key="back" aria-label="Backspace">←</button>
-      </div>
-
-      <button type="button" class="btn btn-save" id="entrySaveBtn" disabled>Save</button>
-    </div>
-  </div>
 
   <!-- ============ EDIT EXPENSE SHEET ============ -->
   <div class="modal-backdrop" id="expenseModal" hidden>
@@ -359,8 +353,11 @@
     <button type="button" class="nav-btn is-active" id="navSavings" aria-current="page">
       <span class="nav-icon" aria-hidden="true">🎯</span><span>Savings</span>
     </button>
-    <button type="button" class="nav-btn" id="navExpenses">
-      <span class="nav-icon" aria-hidden="true">🧾</span><span>Expenses</span>
+    <button type="button" class="nav-btn" id="navHistory">
+      <span class="nav-icon" aria-hidden="true">☰</span><span>History</span>
+    </button>
+    <button type="button" class="nav-btn nav-btn-tap" id="navTap" aria-label="Tap — add an expense">
+      <span class="nav-icon nav-icon-tap" aria-hidden="true">◎</span><span>Tap</span>
     </button>
     <button type="button" class="nav-btn" id="navAnalytics">
       <span class="nav-icon" aria-hidden="true">📈</span><span>Analytics</span>
