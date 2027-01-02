@@ -1294,15 +1294,18 @@ function selectTab(which) {
     tap: "navTap", analytics: "navAnalytics",
   };
   const activeNav = which;
+  /* Render the destination while it is still hidden, then swap
+     visibility synchronously: exactly one page is ever on screen,
+     with no stale-content flash or overlapping transition. */
+  if (which === "analytics") renderAnalytics();
+  if (which === "history") renderExpenses();
   Object.keys(panels).forEach((key) => { $(panels[key]).hidden = key !== which; });
   Object.keys(navs).forEach((key) => {
     $(navs[key]).classList.toggle("is-active", key === activeNav);
     if (key === activeNav) $(navs[key]).setAttribute("aria-current", "page");
     else $(navs[key]).removeAttribute("aria-current");
   });
-  if (which === "analytics") renderAnalytics();
-  if (which === "history") renderExpenses();
-  window.scrollTo({ top: 0 });
+  window.scrollTo(0, 0);
 }
 
 if (IS_BROWSER) {

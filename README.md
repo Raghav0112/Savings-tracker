@@ -54,8 +54,9 @@ goal's unique colour and each expense category's colour as accents.
   lands you on History with the new entry shown, and switching back
   to Tap always shows a fresh ₹0 form. A sliders icon at the top of
   History opens Expenses Analysis.
-- **Tap keypad entry** — "How much?", a big ₹ amount, and a numeric
-  keypad that fits one phone screen without scrolling (works with
+- **Tap keypad entry** — "How much?", a big ₹ amount, and a
+  three-column numeric keypad (`1 2 3 / 4 5 6 / 7 8 9 / . 0 ←`) that
+  fits one phone screen without scrolling (works with
   touch, mouse, and your physical keyboard: digits, `.`, Backspace,
   Enter to save). Save is grey until an amount is entered, then
   white. Double-tapping keys never zooms the page.
@@ -92,8 +93,8 @@ session. There is also an **📈 Analysis** button in the Savings header
   expense.
 
 ### Design & data
-- **Uniform, mobile-friendly design** — bottom navigation
-  (**Savings · History · Tap · Analytics**, with the two analysis
+- **Uniform, mobile-friendly design** — one-row, four-column bottom
+  navigation (**Savings · History · Tap · Analytics**, with the two analysis
   pages under Analytics), pure black `#000`, dark-grey surfaces, very
   rounded pills and cards, white selected states, standard readable
   text sizes, safe-area-aware layout, and no double-tap zoom — on
